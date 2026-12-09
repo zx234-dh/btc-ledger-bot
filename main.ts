@@ -4,7 +4,7 @@
 // negative on the practice window), while the big money comes in multi-hour
 // bursts that no short-horizon signal can foresee. So the bot is long early
 // (a modest probe), rides the trend, and cuts fast when the tape turns:
-// a 4-candle sharp-drop exit, a 5% trailing stop, and a portfolio-level
+// a 4-candle sharp-drop exit, a 6% trailing stop, and a portfolio-level
 // drawdown brake. After an exit it only re-enters on a confirmed recovery
 // (above the 48-candle average with a positive 24-candle return), so it
 // cannot buy into a falling market over and over. Score = final BTC x
@@ -30,7 +30,7 @@ const HOLD = { action: 'hold' } as const;
 // ---- strategy generalises; see STRATEGY.md for the sensitivity table) ----
 const WARMUP = 8; // candles of history before the first entry (2h)
 const PROBE_PCT = 25; // % of total holdings bought per asset on entry
-const TRAIL_PCT = 5; // trailing stop: sell when close falls this % below the position high
+const TRAIL_PCT = 6; // trailing stop: sell when close falls this % below the position high
 const SHARP_DROP = -0.025; // 4-candle return below this exits at once (-2.5% in 1h)
 const CRASH_RET = -0.02; // 8-candle return below this blocks a new entry (-2% in 2h)
 const BRAKE_DD_PCT = 5; // portfolio drawdown above this sells everything (5%)

@@ -27,8 +27,14 @@ equity, not an estimate.
    Maximum total exposure is capped at 90% of equity.
 3. **Sharp-drop exit.** While holding, if the 4-candle (1h) return
    falls below **−2.5%**, sell 100% at once.
-4. **Trailing stop.** While holding, if the close falls **5%** below
-   the highest close since entry, sell 100%.
+4. **Trailing stop.** While holding, if the close falls **6%** below
+   the highest close since entry, sell 100%. (Revised 2026-12-09 from
+   5% to 6%: on the practice window the two levels never bind
+   differently, but on the inverted down-market stress test 6%
+   avoids two whipsaw stop-outs — 6 trades instead of 8 — and lifts
+   the down-market score from 0.935 to 0.944 with no cost anywhere
+   else. 7% and 8% give identical decisions, so 6% is the smallest
+   loosening that captures the benefit.)
 5. **Drawdown brake.** If portfolio equity falls more than **5%**
    below its running peak, sell everything and stay flat for 24
    steps (6h).
@@ -63,23 +69,26 @@ same arithmetic as `grade-local`, without Docker:
 | hold baseline | 1.000000 | 1.000000 | 0.00% | 0 (ineligible) |
 | momentum baseline | 0.620892 | 0.787967 | 21.20% | 440 |
 | buy-and-hold 30% × 3 | 1.0496 | 1.0735 | 2.23% | 3 |
-| **this bot (probe 25)** | **1.046039** | **1.065964** | **1.87%** | **5** |
+| **this bot (probe 25, trail 6%)** | **1.046039** | **1.065964** | **1.87%** | **5** |
 | variant probe 30 | 1.055035 | 1.079206 | 2.24% | 5 |
 | variant trail 4% | 1.042507 | 1.061125 | 1.75% | 7 |
+| variant trail 5% (previous) | 1.046039 | 1.065964 | 1.87% | 5 |
 
-Stress tests (same strategy, transformed practice data):
+Stress tests (same strategy, transformed practice data, exact replay):
 
-| scenario | probe 25 (chosen) | probe 30 |
+| scenario | probe 25, trail 5% (before) | probe 25, trail 6% (now) |
 | --- | --- | --- |
-| full practice window | 1.0460 | 1.0550 |
-| first half only (flat) | 0.9876 | 0.9852 |
-| second half only (rally) | 1.0358 | 1.0427 |
-| inverted returns (down market) | 0.9364 | 0.9240 |
+| full practice window | 1.0460 | 1.0460 |
+| first half only (flat) | 0.9876 | 0.9876 |
+| second half only (rally) | 1.0358 | 1.0358 |
+| inverted returns (down market) | 0.9352 | 0.9436 |
 
 The 25% probe was chosen over the 30% probe: it gives up ~0.9
 points in an up market but keeps ~1.2 points more in a down market,
-with the lowest drawdown of any variant. Parameters were kept coarse
-(25%, 5%, 2.5%) and were not fine-tuned to the third decimal — the
+with the lowest drawdown of any variant. (Probe 30 stress scores for
+reference: full 1.0550, first half 0.9852, second half 1.0427,
+inverted 0.9226.) Parameters were kept coarse
+(25%, 6%, 2.5%) and were not fine-tuned to the third decimal — the
 final window is a different three days, and overfit parameters would
 not survive it.
 
@@ -97,4 +106,4 @@ not survive it.
   for one line.
 - **Chop.** In a flat window the bot scores ~0.99 (a few small
   stop-outs and fees); the main cost is the probe's exposure to
-  noise, bounded by the 5% trailing stop and brake.
+  noise, bounded by the 6% trailing stop and brake.
